@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Game Store</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0d0d0d;
+    color: white;
+}
+
+/* HEADER */
+header {
+    padding: 15px;
+    font-size: 24px;
+    text-align: center;
+    background: #1f1f1f;
+}
+
+/* GRID */
+.store {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+/* CARD */
+.app {
+    background: #1c1c1c;
+    padding: 15px;
+    border-radius: 15px;
+    transition: 0.3s;
+}
+
+.app:hover {
+    transform: scale(1.05);
+}
+
+.app h3 {
+    margin: 10px 0;
+}
+
+.rating {
+    color: gold;
+}
+
+/* BUTTON */
+button {
+    background: #00c853;
+    border: none;
+    padding: 10px;
+    width: 100%;
+    border-radius: 10px;
+    cursor: pointer;
+    color: white;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #00e676;
+}
+
+/* GAME SCREEN */
+#gameScreen {
+    display: none;
+    text-align: center;
+}
+
+#road, #gameArea {
+    margin: 20px auto;
+}
+</style>
+</head>
+
+<body>
+
+<header>📱 Game Store</header>
+
+<div id="store" class="store">
+
+    <div class="app">
+        <h3>🎯 Catch Box</h3>
+        <p>Реакция</p>
+        <p class="rating">⭐⭐⭐⭐☆</p>
+        <button onclick="openGame('catch')">Играть</button>
+    </div>
+
+    <div class="app">
+        <h3>🏎️ Speed Race</h3>
+        <p>Гонки</p>
+        <p class="rating">⭐⭐⭐⭐⭐</p>
+        <button onclick="openGame('race')">Играть</button>
+    </div>
+
+</div>
+
+<div id="gameScreen">
+    <button onclick="goBack()">⬅ Назад</button>
+    <h2 id="title"></h2>
+
+    <!-- GAME 1 -->
+    <div id="catchGame">
+        <p>Счёт: <span id="score1">0</span></p>
+        <div id="gameArea" style="width:300px;height:300px;background:#333;position:relative;">
+            <div id="box" style="width:50px;height:50px;background:red;position:absolute;"></div>
+        </div>
+    </div>
+
+    <!-- GAME 2 -->
+    <div id="raceGame">
+        <p>Счёт: <span id="score2">0</span></p>
+        <div id="road" style="width:300px;height:400px;background:#222;position:relative;overflow:hidden;">
+            <div id="car" style="width:50px;height:80px;background:lime;position:absolute;bottom:10px;left:125px;"></div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function openGame(game){
+    document.getElementById("store").style.display="none";
+    document.getElementById("gameScreen").style.display="block";
+
+    document.getElementById("catchGame").style.display="none";
+    document.getElementById("raceGame").style.display="none";
+
+    if(game==="catch"){
+        title.innerText="Catch Box";
+        catchGame.style.display="block";
+    }
+
+    if(game==="race"){
+        title.innerText="Speed Race";
+        raceGame.style.display="block";
+    }
+}
+
+function goBack(){
+    location.reload();
+}
+
+/* GAME 1 */
+let score1=0;
+let box=document.getElementById("box");
+
+function moveBox(){
+    box.style.left=Math.random()*250+"px";
+    box.style.top=Math.random()*250+"px";
+}
+
+box.onclick=()=>{
+    score1++;
+    score1El=document.getElementById("score1");
+    score1El.innerText=score1;
+    moveBox();
+};
+
+moveBox();
+
+/* GAME 2 */
+let car=document.getElementById("car");
+let carX=125;
+let score2=0;
+let enemies=[];
+
+document.addEventListener("keydown",e=>{
+    if(e.key==="ArrowLeft"&&carX>0)carX-=25;
+    if(e.key==="ArrowRight"&&carX<250)carX+=25;
+    car.style.left=carX+"px";
+});
+
+function createEnemy(){
+    let e=document.createElement("div");
+    e.style.width="50px";
+    e.style.height="80px";
+    e.style.background="red";
+    e.style.position="absolute";
+    e.style.top="-100px";
+    e.style.left=Math.random()*250+"px";
+    road.appendChild(e);
+    enemies.push(e);
+}
+
+function moveEnemies(){
+    enemies.forEach((e,i)=>{
+        let top=parseInt(e.style.top);
+        e.style.top=top+5+"px";
+
+        if(top>380&&Math.abs(parseInt(e.style.left)-carX)<50){
+            alert("💥 Game Over: "+score2);
+            location.reload();
+        }
+
+        if(top>400){
+            e.remove();
+            enemies.splice(i,1);
+            score2++;
+            document.getElementById("score2").innerText=score2;
+        }
+    });
+}
+
+setInterval(()=>{
+    moveEnemies();
+    if(Math.random()<0.03)createEnemy();
+},20);
+</script>
+
+</body>
+</html>
